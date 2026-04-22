@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cesta Milady průvodcem — dvě křivky a touchpointy</title>
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f3ee;
+    --color-background-tertiary: #ebe9e2;
+    --color-text-primary: #1a1a1a;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-danger: #791f1f;
+    --color-border-tertiary: rgba(0, 0, 0, 0.15);
+    --color-border-secondary: rgba(0, 0, 0, 0.3);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1a1a1a;
+      --color-background-secondary: #2a2a2a;
+      --color-background-tertiary: #222;
+      --color-text-primary: #ffffff;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-text-danger: #f09595;
+      --color-border-tertiary: rgba(255, 255, 255, 0.15);
+      --color-border-secondary: rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 2rem 1rem;
+    line-height: 1.7;
+  }
+
+  .container { max-width: 920px; margin: 0 auto; }
+
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 0.5rem; }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    margin: 0 0 2rem;
+  }
+
+  .t { fill: var(--color-text-primary); }
+  .ts { fill: var(--color-text-secondary); }
+
+  .c-gray rect { fill: #F1EFE8; stroke: #5F5E5A; stroke-width: 0.5; }
+  .c-gray .t { fill: #2C2C2A; }
+  .c-gray .ts { fill: #5F5E5A; }
+
+  .c-purple rect { fill: #EEEDFE; stroke: #534AB7; stroke-width: 0.5; }
+  .c-purple .t { fill: #3C3489; }
+  .c-purple .ts { fill: #534AB7; }
+
+  .c-teal rect { fill: #E1F5EE; stroke: #0F6E56; stroke-width: 0.5; }
+  .c-teal .t { fill: #085041; }
+  .c-teal .ts { fill: #0F6E56; }
+
+  @media (prefers-color-scheme: dark) {
+    .c-gray rect { fill: #444441; stroke: #B4B2A9; }
+    .c-gray .t { fill: #F1EFE8; }
+    .c-gray .ts { fill: #D3D1C7; }
+
+    .c-purple rect { fill: #3C3489; stroke: #AFA9EC; }
+    .c-purple .t { fill: #EEEDFE; }
+    .c-purple .ts { fill: #CECBF6; }
+
+    .c-teal rect { fill: #085041; stroke: #5DCAA5; }
+    .c-teal .t { fill: #E1F5EE; }
+    .c-teal .ts { fill: #9FE1CB; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Cesta Milady průvodcem</h1>
+<p class="subtitle">Klikni na fázi nahoře. Uvidíš, co Milada v té fázi prožívá a jaké touchpointy ji v té chvíli potkávají. Dvě křivky vyprávějí hlavní příběh: kompetence roste, tíha osobní odpovědnosti klesá. Barva touchpointu je míra rizika.</p>
+
+<div id="canvas-wrap" style="position: relative; width: 100%; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 16px;">
+  <svg id="canvas" viewBox="0 0 880 360" style="width: 100%; height: auto; display: block;" role="img" aria-label="Šest fází Miladiny cesty průvodcem. Dvě křivky: kompetence roste, tíha klesá. Pod nimi touchpointy kódované podle rizika.">
+    <title>Journey mapa, dvě křivky prožívání a touchpointy podle rizika</title>
+    <desc>Horní pás zobrazuje šest fází cesty Milady. Dvě křivky: fialová kompetence stoupá, vínová tíha osobní odpovědnosti klesá. Pod nimi se zobrazují touchpointy pro vybranou fázi, kódované podle rizika.</desc>
+
+    <text x="20" y="28" class="t" style="font-size: 13px; font-weight: 500;">Cesta Milady průvodcem</text>
+
+    <g id="journey-row">
+      <g class="c-gray phase-group" data-phase="0">
+        <rect x="20" y="48" width="130" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="85" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">1. Spouštěč</text>
+        <text x="85" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">narazí na průvodce</text>
+      </g>
+
+      <g class="c-gray phase-group" data-phase="1">
+        <rect x="160" y="48" width="130" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="225" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">2. Rozhodnutí</text>
+        <text x="225" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">přihlásit se?</text>
+      </g>
+
+      <g class="c-purple phase-group" data-phase="2">
+        <rect x="300" y="48" width="130" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="365" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">3. Vstup</text>
+        <text x="365" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">otevře úvodní zprávu</text>
+      </g>
+
+      <g class="c-purple phase-group" data-phase="3">
+        <rect x="440" y="48" width="130" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="505" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">4. Práce s moduly</text>
+        <text x="505" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">stahuje artefakty</text>
+      </g>
+
+      <g class="c-teal phase-group" data-phase="4">
+        <rect x="580" y="48" width="130" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="645" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">5. Přenos</text>
+        <text x="645" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">použije v programu</text>
+      </g>
+
+      <g class="c-teal phase-group" data-phase="5">
+        <rect x="720" y="48" width="140" height="56" rx="8" class="phase-box" style="cursor: pointer;"/>
+        <text x="790" y="70" class="t" text-anchor="middle" style="font-size: 12px; font-weight: 500; pointer-events: none;">6. Život bez průvodce</text>
+        <text x="790" y="88" class="ts" text-anchor="middle" style="font-size: 10px; pointer-events: none;">artefakty žijí dál</text>
+      </g>
+    </g>
+
+    <g id="curves-area">
+      <text x="20" y="130" class="ts" style="font-size: 10px; font-weight: 500;">vysoká</text>
+      <text x="20" y="180" class="ts" style="font-size: 10px; font-weight: 500;">nízká</text>
+
+      <line x1="85" y1="120" x2="85" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+      <line x1="225" y1="120" x2="225" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+      <line x1="365" y1="120" x2="365" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+      <line x1="505" y1="120" x2="505" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+      <line x1="645" y1="120" x2="645" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+      <line x1="790" y1="120" x2="790" y2="195" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+
+      <path d="M 85 185 Q 155 183 225 178 Q 295 165 365 150 Q 420 135 505 130 Q 575 128 645 127 Q 715 128 790 130"
+        fill="none" stroke="#3C3489" stroke-width="2.2" stroke-linecap="round"/>
+
+      <circle cx="85" cy="185" r="4" fill="#3C3489"/>
+      <circle cx="225" cy="178" r="4" fill="#3C3489"/>
+      <circle cx="365" cy="150" r="4" fill="#3C3489"/>
+      <circle cx="505" cy="130" r="4" fill="#3C3489"/>
+      <circle cx="645" cy="127" r="4" fill="#3C3489"/>
+      <circle cx="790" cy="130" r="4" fill="#3C3489"/>
+
+      <path d="M 85 130 Q 155 133 225 140 Q 295 150 365 160 Q 435 170 505 178 Q 575 185 645 190 Q 715 192 790 193"
+        fill="none" stroke="#72243E" stroke-width="2.2" stroke-linecap="round"/>
+
+      <circle cx="85" cy="130" r="4" fill="#72243E"/>
+      <circle cx="225" cy="140" r="4" fill="#72243E"/>
+      <circle cx="365" cy="160" r="4" fill="#72243E"/>
+      <circle cx="505" cy="178" r="4" fill="#72243E"/>
+      <circle cx="645" cy="190" r="4" fill="#72243E"/>
+      <circle cx="790" cy="193" r="4" fill="#72243E"/>
+    </g>
+
+    <g id="curves-legend" transform="translate(20, 215)">
+      <line x1="0" y1="0" x2="18" y2="0" stroke="#3C3489" stroke-width="2.2"/>
+      <circle cx="9" cy="0" r="3.5" fill="#3C3489"/>
+      <text x="26" y="4" class="ts" style="font-size: 11px;">kompetence roste</text>
+
+      <line x1="180" y1="0" x2="198" y2="0" stroke="#72243E" stroke-width="2.2"/>
+      <circle cx="189" cy="0" r="3.5" fill="#72243E"/>
+      <text x="206" y="4" class="ts" style="font-size: 11px;">tíha osobní odpovědnosti klesá</text>
+    </g>
+
+    <text x="20" y="254" class="t" style="font-size: 13px; font-weight: 500;">Touchpointy v této fázi</text>
+
+    <g id="touchpoints"></g>
+
+    <g id="legend" transform="translate(20, 340)">
+      <circle cx="6" cy="6" r="5" fill="#1D9E75"/>
+      <text x="18" y="10" class="ts" style="font-size: 11px;">podporuje (posiluje důvěru, ulevuje)</text>
+
+      <rect x="232" y="1" width="10" height="10" rx="2" fill="#B4B2A9"/>
+      <text x="248" y="10" class="ts" style="font-size: 11px;">neutrální</text>
+
+      <rect x="320" y="1" width="10" height="10" rx="2" fill="#D85A30"/>
+      <text x="336" y="10" class="ts" style="font-size: 11px;">rizikový (může způsobit odchod nebo zmatek)</text>
+    </g>
+  </svg>
+
+  <div id="tooltip" style="position: absolute; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 12px; max-width: 260px; display: none; pointer-events: none; line-height: 1.5; z-index: 10;"></div>
+</div>
+
+<div id="detail-panel" style="margin-top: 1rem; padding: 16px 20px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); font-size: 13px; line-height: 1.6;">
+  <p style="margin: 0; color: var(--color-text-secondary);">Klikni na fázi nahoře. Rozbalí se, co Milada prožívá — otázky, pochybnosti, emoce — a touchpointy, které ji v té chvíli obsluhují.</p>
+</div>
+
+<p style="margin-top: 2rem; font-size: 12px; color: var(--color-text-tertiary); text-align: center;">Verze 1.0 · Mariana Chytilová · Duben 2026 · Vychází z customer-journey-mapa-Milada-v1.md</p>
+
+</div>
+
+<script>
+(function() {
+  const phases = [
+    {
+      name: 'Spouštěč',
+      short: 'narazí na průvodce',
+      questions: [
+        'Zase někdo další, kdo říká, že máme dělat přístupnost?',
+        'Je to pro malá muzea, nebo jen pro Národní galerii?',
+        'Týká se to výstav, nebo jen webů?',
+      ],
+      feels: 'Mírná skepse smíchaná s rozpoznáním vlastní situace. Možná záblesk úlevy, pokud text pojmenuje bolest, kterou zná: na přístupnost jsem sama.',
+      competence: 'nízká',
+      burden: 'vysoká',
+    },
+    {
+      name: 'Rozhodnutí',
+      short: 'váhá, zda se přihlásí',
+      questions: [
+        'Mám na to teď vůbec kapacitu?',
+        'Kdo to zaplatí, já nebo instituce?',
+        'Nebude to vypadat, že si hraju na expertku, i když nejsem?',
+        'Není už pozdě, když je program rozjetý?',
+      ],
+      feels: 'Směs zájmu a odporu. Zájem, protože téma rezonuje. Odpor, protože se jí nabízí další úkol navíc. Pocit viny, že o tom vůbec váhá.',
+      competence: 'nízká',
+      burden: 'mírně roste',
+    },
+    {
+      name: 'Vstup',
+      short: 'otevře úvodní zprávu',
+      questions: [
+        'Je to pro mě?',
+        'Mluví to se mnou, nebo s někým jiným?',
+        'Dává mi to konkrétní první krok, nebo jenom rámec?',
+        'Mám teď patnáct minut, nebo to odložím?',
+      ],
+      feels: 'Zvědavost, opatrnost. Úleva, pokud úvodní zpráva pojmenuje, že k přístupnosti nepotřebuje osobní zkušenost s postižením. Podráždění, pokud narazí na teorii bez akce.',
+      competence: 'začíná stoupat',
+      burden: 'vysoká',
+    },
+    {
+      name: 'Práce s moduly',
+      short: 'stahuje artefakty',
+      questions: [
+        'Tohle je přesně ta věta, která mi chyběla — použiju dnes?',
+        'Kdo ještě z týmu by tohle měl vidět?',
+        'Kartu vlastních zábran jsem nečekala — mám to brát jako terapii, nebo jako nástroj?',
+        'V malé instituci role nejsou tak jasně oddělené, komu přesně předám štafetu?',
+      ],
+      feels: 'Úleva, že to není teorie. Uspokojení z konkrétního řešení. Překvapení u karty vlastních zábran: myslela, že průvodce bude o argumentech ven, ne o argumentech dovnitř. Emoční vrchol celé cesty.',
+      competence: 'roste výrazně',
+      burden: 'začíná mírně klesat',
+    },
+    {
+      name: 'Přenos',
+      short: 'použije v programu',
+      questions: [
+        'Funguje to i v realitě, ne jen na papíře?',
+        'Co když kolegyně nebo vedení reagují odmítavě, mám následný krok?',
+        'Grafička reagovala normálně, ne divně — projde mi to?',
+        'Stihnu na živé setkání, nebo mi ta síť uteče?',
+      ],
+      feels: 'Úleva. Uspokojení z výsledku. Překvapení, že to prošlo snáz, než čekala. Pokud artefakt nezabral, dřív měla pocit, že selhala ona. Teď má pocit, že selhala konkrétní situace, a má nástroj zkusit to jinde.',
+      competence: 'vrchol',
+      burden: 'zřetelně klesá',
+    },
+    {
+      name: 'Život bez průvodce',
+      short: 'artefakty žijí dál',
+      questions: [
+        'Používá tým artefakty, nebo jen visí ve složce?',
+        'Vědí moji kolegové, kam sáhnout, kdybych zítra onemocněla?',
+        'Udělala jsem dost, nebo jsem jen přeložila problém dál?',
+        'Vzala si instituce změnu za svou, nebo ji vidí jako iniciativu jednoho programu?',
+      ],
+      feels: 'Klid, který dřív neznala. Lehkost, protože břemeno se rozložilo do dokumentů a týmu. Hrdost, ne na sebe, ale na práci, která vyšla. Mírná nejistota, jestli přenos skutečně dožil.',
+      competence: 'stabilní vyšší úroveň',
+      burden: 'nejnižší, pokud přenos dožil',
+    },
+  ];
+
+  const touchpoints = [
+    { phase: 0, label: 'LinkedIn post',         risk: 'support',  note: 'Nízká bariéra, autorka viditelná jako člověk, ne jako instituce.' },
+    { phase: 0, label: 'Doporučení kolegyně',    risk: 'support',  note: 'Nejsilnější vstupní touchpoint. Důvěra přes vztah.' },
+    { phase: 0, label: 'Newsletter AMG/ICOM',    risk: 'neutral',  note: 'Masovější kanál, Milada ho prolétne očima.' },
+    { phase: 0, label: 'Perex na landing page',  risk: 'risk',     note: 'Pokud slibuje obecnou důležitost místo konkrétní bolesti, Milada zavře.' },
+
+    { phase: 1, label: 'Landing page detail',    risk: 'neutral',  note: 'Musí říct, co kurz je a co není. Bez toho Milada pochybuje.' },
+    { phase: 1, label: 'FAQ',                    risk: 'support',  note: 'Pojmenuje typické obavy — pozdě, drahé, nemám mandát. Úleva.' },
+    { phase: 1, label: 'Cena a časový odhad',    risk: 'risk',     note: 'Bez jasného odhadu času si Milada řekne, že to nestihne.' },
+    { phase: 1, label: 'Fakturace na instituci', risk: 'support',  note: 'Otevírá cestu, kde neplatí Milada ze svého.' },
+    { phase: 1, label: 'Welcome e-mail',         risk: 'neutral',  note: 'Nastavuje očekávání, ale neřeší rozhodnutí.' },
+
+    { phase: 2, label: 'Úvodní zpráva',          risk: 'risk',     note: 'Pokud je moc dlouhá nebo teoretická, Milada zavírá v prvních odstavcích.' },
+    { phase: 2, label: 'Perex Modulu 1',         risk: 'risk',     note: 'Musí v prvních dvou odstavcích pojmenovat rozhodovací moment. Jinak Milada ztrácí důvěru.' },
+    { phase: 2, label: 'PDF mapy momentů',       risk: 'neutral',  note: 'Praktické, ale hodně textu. Milada si musí sama najít svůj typ programu.' },
+    { phase: 2, label: 'Dashboard Modulu 1',     risk: 'risk',     note: 'Riziko: chybějící Rekonstrukce, neukládá výběr. Pokud UI nevyjasní, Milada odchází.' },
+    { phase: 2, label: 'Legitimita bez zkušenosti', risk: 'support', note: 'Věta, která říká, že nepotřebuje osobní zkušenost s postižením. Silná úleva.' },
+
+    { phase: 3, label: 'E-mail Modulu 2',        risk: 'risk',     note: 'Pokud přijde, když zadání už bylo napsané, artefakt se nepoužije.' },
+    { phase: 3, label: 'Generátor zadání',       risk: 'support',  note: 'Hlavní artefakt. Věta, kterou Milada zkopíruje do smlouvy ještě dnes.' },
+    { phase: 3, label: 'Štafeta pro tým',        risk: 'neutral',  note: 'Silný nástroj, ale v malé instituci se Milada může zaseknout u otázky komu předat.' },
+    { phase: 3, label: 'Argumentační karta',     risk: 'support',  note: 'Milada slyší v hlavě svůj hlas, kterým argument vysloví. Posiluje kompetenci.' },
+    { phase: 3, label: 'Karta vlastních zábran', risk: 'risk',     note: 'Emoční vrchol, ale pokud působí jako terapie místo nástroje, Milada ji odmítne.' },
+    { phase: 3, label: 'Minimální brief týmu',   risk: 'support',  note: 'Jednoduchý a použitelný, malá investice, velký dopad.' },
+
+    { phase: 4, label: 'Smlouva s dodavatelem',  risk: 'support',  note: 'Reálný pracovní dokument s artefaktem uvnitř. Přístupnost poprvé žije mimo Miladu.' },
+    { phase: 4, label: 'Schůzka s vedením',      risk: 'risk',     note: 'Pokud vedení zamítne, Milada nemá z průvodce následný krok.' },
+    { phase: 4, label: 'Předání štafety',        risk: 'support',  note: 'Fyzický přesun části zátěže na kolegyni. Tíha klesá.' },
+    { phase: 4, label: 'Živé setkání',           risk: 'support',  note: 'Moment, kdy Milada vidí, že v tom není sama. Emoční vrchol celé cesty.' },
+    { phase: 4, label: 'Absence na setkání',     risk: 'risk',     note: 'Pokud Milada nedorazí, mine klíčový moment sítě.' },
+    { phase: 4, label: 'Sumarizace po setkání',  risk: 'neutral',  note: 'Pro ty, které se nedostaly. Méně než účast, ale aspoň něco.' },
+
+    { phase: 5, label: 'Sdílená složka týmu',    risk: 'support',  note: 'Tady přístupnost opouští Miladin inbox a vstupuje do instituce.' },
+    { phase: 5, label: 'Upravená šablona briefu',risk: 'support',  note: 'Institucionální paměť. Přežije personální změny.' },
+    { phase: 5, label: 'Artefakty v Miladině e-mailu', risk: 'risk', note: 'Pokud zůstanou jen u ní, průvodce nesplnil svůj hlavní slib.' },
+    { phase: 5, label: 'Check-in po 3 měsících', risk: 'neutral',  note: 'Připomínka, ne marketing. Otevírá, co z artefaktů žije dál.' },
+    { phase: 5, label: 'Referenční návrat',      risk: 'support',  note: 'Milada se vrací pro další program. Průvodce jako knihovna, ne kurz.' },
+    { phase: 5, label: 'Nová kolegyně v týmu',   risk: 'risk',     note: 'Pokud nenajde šablonu, přístupnost začíná od nuly.' },
+  ];
+
+  const riskColor = { support: '#1D9E75', neutral: '#B4B2A9', risk: '#D85A30' };
+  const riskLabel = { support: 'podporuje', neutral: 'neutrální', risk: 'rizikový' };
+
+  const touchpointsG = document.getElementById('touchpoints');
+  const tooltip = document.getElementById('tooltip');
+  const detailPanel = document.getElementById('detail-panel');
+  const canvasWrap = document.getElementById('canvas-wrap');
+
+  function renderTouchpointsForPhase(phaseIdx) {
+    touchpointsG.innerHTML = '';
+    const phaseTps = touchpoints.filter(t => t.phase === phaseIdx);
+
+    const cardW = 130;
+    const cardH = 48;
+    const gap = 12;
+    const perRow = 6;
+    const startX = 20;
+    const startY = 266;
+
+    phaseTps.forEach((tp, i) => {
+      const col = i % perRow;
+      const row = Math.floor(i / perRow);
+      const x = startX + col * (cardW + gap);
+      const y = startY + row * (cardH + gap);
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'tp-card');
+      g.setAttribute('data-label', tp.label);
+      g.setAttribute('data-risk', tp.risk);
+      g.setAttribute('data-note', tp.note);
+      g.setAttribute('style', 'cursor: help;');
+
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', cardW);
+      rect.setAttribute('height', cardH);
+      rect.setAttribute('rx', 6);
+      rect.setAttribute('fill', 'var(--color-background-primary)');
+      rect.setAttribute('stroke', riskColor[tp.risk]);
+      rect.setAttribute('stroke-width', 1.5);
+      g.appendChild(rect);
+
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('cx', x + 10);
+      dot.setAttribute('cy', y + 10);
+      dot.setAttribute('r', 3.5);
+      dot.setAttribute('fill', riskColor[tp.risk]);
+      g.appendChild(dot);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', x + cardW / 2);
+      label.setAttribute('y', y + 30);
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('class', 't');
+      label.setAttribute('style', 'font-size: 11px; pointer-events: none;');
+      label.textContent = tp.label.length > 20 ? tp.label.slice(0, 19) + '…' : tp.label;
+      g.appendChild(label);
+
+      touchpointsG.appendChild(g);
+    });
+
+    const svg = document.getElementById('canvas');
+    const totalRows = Math.ceil(phaseTps.length / perRow);
+    const neededHeight = startY + totalRows * (cardH + gap) + 40;
+    svg.setAttribute('viewBox', '0 0 880 ' + Math.max(360, neededHeight));
+
+    const legend = document.getElementById('legend');
+    legend.setAttribute('transform', 'translate(20, ' + (neededHeight - 24) + ')');
+
+    attachTpHandlers();
+  }
+
+  function attachTpHandlers() {
+    document.querySelectorAll('.tp-card').forEach(card => {
+      card.addEventListener('mouseenter', (e) => {
+        const label = card.dataset.label;
+        const risk = card.dataset.risk;
+        const note = card.dataset.note;
+        showTooltip(e,
+          '<div style="font-weight: 500; margin-bottom: 2px;">' + label + '</div>' +
+          '<div style="color: ' + riskColor[risk] + '; font-size: 11px; margin-bottom: 6px;">' + riskLabel[risk] + '</div>' +
+          '<div>' + note + '</div>'
+        );
+      });
+      card.addEventListener('mousemove', (e) => showTooltip(e, tooltip.innerHTML));
+      card.addEventListener('mouseleave', hideTooltip);
+    });
+  }
+
+  function showTooltip(evt, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    const rect = canvasWrap.getBoundingClientRect();
+    const x = evt.clientX - rect.left + 12;
+    const y = evt.clientY - rect.top + 12;
+    tooltip.style.left = Math.min(x, rect.width - 280) + 'px';
+    tooltip.style.top = y + 'px';
+  }
+  function hideTooltip() { tooltip.style.display = 'none'; }
+
+  function selectPhase(idx) {
+    document.querySelectorAll('.phase-group rect').forEach(r => {
+      const group = r.parentElement;
+      r.setAttribute('stroke-width', +group.dataset.phase === idx ? 2 : 0.5);
+      group.setAttribute('opacity', +group.dataset.phase === idx ? 1 : 0.5);
+    });
+
+    const p = phases[idx];
+    const phaseTps = touchpoints.filter(t => t.phase === idx);
+    const supportCount = phaseTps.filter(t => t.risk === 'support').length;
+    const riskCount = phaseTps.filter(t => t.risk === 'risk').length;
+
+    let html = '<div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; flex-wrap: wrap;">';
+    html += '<div style="font-weight: 500; font-size: 15px; color: var(--color-text-primary);">Fáze ' + (idx + 1) + ': ' + p.name + '</div>';
+    html += '<div style="font-size: 12px; color: var(--color-text-secondary);">' + p.short + '</div>';
+    html += '</div>';
+
+    html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 12px;">';
+
+    html += '<div>';
+    html += '<div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; font-size: 13px;">Co si Milada ptá</div>';
+    html += '<ul style="margin: 0; padding-left: 18px; color: var(--color-text-secondary);">';
+    p.questions.forEach(q => { html += '<li style="margin-bottom: 4px;">' + q + '</li>'; });
+    html += '</ul>';
+    html += '</div>';
+
+    html += '<div>';
+    html += '<div style="font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; font-size: 13px;">Co cítí</div>';
+    html += '<div style="color: var(--color-text-secondary); margin-bottom: 10px;">' + p.feels + '</div>';
+    html += '<div style="display: flex; gap: 16px; font-size: 12px; flex-wrap: wrap;">';
+    html += '<div><span style="color: #3C3489;">●</span> <span style="color: var(--color-text-tertiary);">Kompetence:</span> <span style="color: var(--color-text-primary);">' + p.competence + '</span></div>';
+    html += '<div><span style="color: #72243E;">●</span> <span style="color: var(--color-text-tertiary);">Tíha:</span> <span style="color: var(--color-text-primary);">' + p.burden + '</span></div>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '</div>';
+
+    html += '<div style="padding-top: 10px; border-top: 0.5px solid var(--color-border-tertiary); font-size: 12px; color: var(--color-text-secondary);">';
+    html += '<span style="color: #1D9E75;">●</span> ' + supportCount + ' podporujících &nbsp;·&nbsp; ';
+    html += '<span style="color: #D85A30;">●</span> ' + riskCount + ' rizikových touchpointů v této fázi';
+    if (riskCount > supportCount) {
+      html += '<div style="margin-top: 6px; color: var(--color-text-danger);">Rizikových touchpointů je víc než podporujících — fáze je křehká.</div>';
+    }
+    html += '</div>';
+
+    detailPanel.innerHTML = html;
+    renderTouchpointsForPhase(idx);
+  }
+
+  document.querySelectorAll('.phase-group').forEach(g => {
+    g.addEventListener('click', () => selectPhase(+g.dataset.phase));
+    g.addEventListener('mouseenter', (e) => {
+      const p = phases[+g.dataset.phase];
+      showTooltip(e, '<div style="font-weight: 500; margin-bottom: 4px;">' + p.name + '</div><div style="color: var(--color-text-secondary);">Klikni pro detail.</div>');
+    });
+    g.addEventListener('mousemove', (e) => showTooltip(e, tooltip.innerHTML));
+    g.addEventListener('mouseleave', hideTooltip);
+  });
+
+  selectPhase(3);
+})();
+</script>
+
+</body>
+</html>
